@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kotak Mainan - Toko Mainan Anak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="#" class="logo">Kotak Mainan</a>
+    <input type="search" id="cari" placeholder="Cari mainan" aria-label="Cari mainan">
+    <span id="emailUser"></span>
+    <button id="tombolAkun">Masuk</button>
+    <button id="bukaKeranjang">Keranjang (<span id="jumlah">0</span>)</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Buka kotaknya, mulai mainnya</h1>
+      <p>Pilih mainan sesuai kesukaan si kecil.</p>
+    </section>
+
+    <nav id="kategori" aria-label="Kategori"></nav>
+    <section id="produk" class="grid"></section>
+  </main>
+
+  <aside id="keranjang" hidden>
+    <div class="baris">
+      <h2>Keranjang</h2>
+      <button id="tutup">Tutup</button>
+    </div>
+    <ul id="isi"></ul>
+    <p class="total">Total: <strong id="total">Rp0</strong></p>
+    <form id="checkout">
+      <input name="nama" placeholder="Nama penerima" required>
+      <textarea name="alamat" placeholder="Alamat lengkap" required></textarea>
+      <button type="submit">Pesan lewat WhatsApp</button>
+    </form>
+    <p id="pesan" role="status"></p>
+  </aside>
+
+  <dialog id="dialogAkun">
+    <form id="formAkun">
+      <h2>Masuk atau daftar</h2>
+      <input type="email" name="email" placeholder="Email" autocomplete="email" required>
+      <input type="password" name="password" placeholder="Password (min. 6 karakter)" autocomplete="current-password" minlength="6" required>
+      <button type="submit" value="masuk">Masuk</button>
+      <button type="submit" value="daftar">Daftar akun baru</button>
+      <button type="button" id="batalAkun">Batal</button>
+      <p id="pesanAkun" role="status"></p>
+    </form>
+  </dialog>
+
+  <footer>Kotak Mainan, toko contoh untuk belajar.</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

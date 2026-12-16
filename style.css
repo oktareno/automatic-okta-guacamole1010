@@ -1,0 +1,62 @@
+:root {
+  --biru: #1f4fd8;
+  --kuning: #ffcc2e;
+  --merah: #e8443a;
+  --hijau: #1e9e6a;
+  --latar: #eaf2ff;
+  --teks: #17213d;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font-family: Nunito, sans-serif; background: var(--latar); color: var(--teks); }
+h1, h2, h3, .logo { font-family: "Baloo 2", cursive; }
+
+header {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding: 14px 5%; background: var(--biru);
+  position: sticky; top: 0; z-index: 2;
+}
+.logo { color: var(--kuning); font-size: 1.6rem; font-weight: 800; text-decoration: none; }
+
+input, textarea, button { font: inherit; border-radius: 10px; padding: 10px 14px; border: 2px solid #c5d3f0; }
+#cari { flex: 1; min-width: 160px; }
+button { cursor: pointer; border: 0; background: var(--kuning); color: var(--teks); font-weight: 700; }
+button:hover { filter: brightness(0.93); }
+:focus-visible { outline: 3px solid var(--merah); outline-offset: 2px; }
+
+main { max-width: 1000px; margin: auto; padding: 24px 5%; }
+.hero { margin-bottom: 20px; }
+.hero h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.15; }
+
+#kategori { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+#kategori button { background: #fff; }
+#kategori button.aktif { background: var(--teks); color: #fff; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.kartu { background: #fff; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.gambar { font-size: 5rem; text-align: center; padding: 24px; }
+.info { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.harga { color: var(--hijau); font-weight: 700; }
+
+#keranjang {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 3;
+  width: min(360px, 100%); overflow-y: auto; padding: 20px;
+  background: #fff; box-shadow: -8px 0 30px #17213d40;
+}
+.baris { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#isi { list-style: none; margin: 16px 0; }
+#isi li { padding: 10px 0; border-bottom: 1px solid #dde5f5; }
+#isi button { padding: 4px 12px; }
+.total { margin-bottom: 16px; font-size: 1.2rem; }
+#checkout { display: flex; flex-direction: column; gap: 10px; }
+#checkout button { background: var(--merah); color: #fff; }
+#pesan { margin-top: 14px; font-weight: 700; }
+
+footer { text-align: center; padding: 30px; }
+
+#emailUser { color: #fff; overflow-wrap: anywhere; }
+dialog { margin: auto; width: min(360px, 92%); border: 0; border-radius: 16px; padding: 24px; color: var(--teks); }
+dialog::backdrop { background: #17213d99; }
+#formAkun { display: flex; flex-direction: column; gap: 10px; }
+#batalAkun { background: #e3e9f7; }
