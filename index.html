@@ -24,6 +24,19 @@
 
     <nav id="kategori" aria-label="Kategori"></nav>
     <section id="produk" class="grid"></section>
+
+    <section class="pesan-langsung">
+      <h2>Form Pemesanan</h2>
+      <form id="formPesan">
+        <label>Nama Pemesan <input name="nama" required></label>
+        <label>Nomor WhatsApp/Kontak <input type="tel" name="kontak" pattern="[0-9+ \-]{9,16}" required></label>
+        <label>Item yang Dipesan <select name="item" id="pilihItem" required></select></label>
+        <label>Jumlah <input type="number" name="jumlah" min="1" max="99" value="1" required></label>
+        <label>Catatan <textarea name="catatan" placeholder="Alamat, warna, dan lainnya"></textarea></label>
+        <button type="submit">Pesan lewat WhatsApp</button>
+        <p id="pesanForm" role="status"></p>
+      </form>
+    </section>
   </main>
 
   <aside id="keranjang" hidden>
@@ -35,7 +48,9 @@
     <p class="total">Total: <strong id="total">Rp0</strong></p>
     <form id="checkout">
       <input name="nama" placeholder="Nama penerima" required>
+      <input type="tel" name="kontak" placeholder="Nomor WhatsApp/kontak" pattern="[0-9+ \-]{9,16}" required>
       <textarea name="alamat" placeholder="Alamat lengkap" required></textarea>
+      <textarea name="catatan" placeholder="Catatan (opsional)"></textarea>
       <button type="submit">Pesan lewat WhatsApp</button>
     </form>
     <p id="pesan" role="status"></p>
@@ -53,7 +68,7 @@
     </form>
   </dialog>
 
-  <footer>Kotak Mainan, toko contoh untuk belajar.</footer>
+  <footer>Kotak Mainan, toko contoh untuk belajar. <a href="admin.html">Admin</a></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="script.js"></script>
 </body>

@@ -86,59 +86,82 @@ $("#cari").addEventListener("input", tampilProduk);
 $("#bukaKeranjang").addEventListener("click", () => ($("#keranjang").hidden = false));
 $("#tutup").addEventListener("click", () => ($("#keranjang").hidden = true));
 
-$("#checkout").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  const pesan = $("#pesan");
-  const entri = Object.entries(keranjang);
-  if (!entri.length) {
-    pesan.textContent = "Pilih minimal satu mainan dulu.";
-    return;
-  }
+// Dipakai oleh form keranjang dan Form Pemesanan
+async function kirimPesanan(form, item, pesan) {
   if (!pengguna) {
     pesan.textContent = "Silakan masuk dulu untuk memesan.";
     $("#dialogAkun").showModal();
-    return;
+    return false;
   }
-
-  const item = entri.map(([id, qty]) => {
-    const p = produk.find((x) => x.id === Number(id));
-    return { nama: p.nama, harga: p.harga, jumlah: qty };
-  });
-  const total = item.reduce((t, i) => t + i.harga * i.jumlah, 0);
   const data = new FormData(form);
-  const tombol = form.querySelector("button");
+  const isian = {
+    nama: data.get("nama").trim(),
+    kontak: data.get("kontak").trim(),
+    alamat: (data.get("alamat") || "").trim(),
+    catatan: (data.get("catatan") || "").trim()
+  };
+  const total = item.reduce((t, i) => t + i.harga * i.jumlah, 0);
+  const tombol = form.querySelector("button[type=submit]");
 
   // Tab dibuka sebelum menyimpan agar tidak diblokir browser
   const tabWa = window.open("", "_blank");
   tombol.disabled = true;
   pesan.textContent = "Mengirim pesanan...";
-  const { error } = await db.from("pesanan").insert({
-    nama: data.get("nama"), alamat: data.get("alamat"), item, total
-  });
+  const { error } = await db.from("pesanan").insert({ ...isian, item, total });
   tombol.disabled = false;
 
   if (error) {
     tabWa?.close();
     pesan.textContent = "Pesanan gagal disimpan: " + error.message;
-    return;
+    return false;
   }
+
   const teks = [
     "Halo, saya mau pesan:",
     ...item.map((i) => `- ${i.nama} x${i.jumlah} = ${rupiah(i.harga * i.jumlah)}`),
     `Total: ${rupiah(total)}`,
     "",
-    `Nama: ${data.get("nama")}`,
-    `Alamat: ${data.get("alamat")}`
-  ].join("\n");
+    `Nama: ${isian.nama}`,
+    `Kontak: ${isian.kontak}`,
+    isian.alamat ? `Alamat: ${isian.alamat}` : null,
+    isian.catatan ? `Catatan: ${isian.catatan}` : null
+  ].filter((baris) => baris !== null).join("\n");
   const urlWa = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(teks)}`;
   if (tabWa) tabWa.location.href = urlWa;
   else window.location.href = urlWa;
 
-  Object.keys(keranjang).forEach((id) => delete keranjang[id]);
   form.reset();
-  tampilKeranjang();
   pesan.textContent = "Pesanan tersimpan. Tekan kirim di WhatsApp untuk menyelesaikan.";
+  return true;
+}
+
+const barisItem = (id, jumlah) => {
+  const p = produk.find((x) => x.id === Number(id));
+  return { nama: p.nama, harga: p.harga, jumlah };
+};
+
+$("#checkout").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const item = Object.entries(keranjang).map(([id, qty]) => barisItem(id, qty));
+  if (!item.length) {
+    $("#pesan").textContent = "Pilih minimal satu mainan dulu.";
+    return;
+  }
+  if (await kirimPesanan(e.target, item, $("#pesan"))) {
+    Object.keys(keranjang).forEach((id) => delete keranjang[id]);
+    tampilKeranjang();
+  }
+});
+
+$("#pilihItem").innerHTML = produk
+  .map((p) => `<option value="${p.id}">${p.nama} - ${rupiah(p.harga)}</option>`)
+  .join("");
+
+$("#formPesan").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  const item = [barisItem(data.get("item"), Number(data.get("jumlah")))];
+  kirimPesanan(e.target, item, $("#pesanForm"));
 });
 
 tampilKategori();

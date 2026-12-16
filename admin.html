@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Admin - Kotak Mainan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="logo">Dashboard Admin</span>
+    <a href="index.html" style="color:#fff">Ke toko</a>
+    <button id="keluar" hidden>Keluar</button>
+  </header>
+
+  <main>
+    <form id="formLogin">
+      <h2>Login Admin</h2>
+      <input name="username" placeholder="Username" autocomplete="username" required>
+      <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Masuk</button>
+    </form>
+    <p id="pesan" role="status"></p>
+
+    <section id="panel" hidden>
+      <div class="alat">
+        <input type="search" id="cariNama" placeholder="Cari nama pemesan" aria-label="Cari nama pemesan">
+        <button id="muat">Muat ulang</button>
+        <button id="unduh">Unduh CSV</button>
+      </div>
+      <div class="gulir">
+        <table>
+          <thead><tr><th>Tanggal Pesan</th><th>Nama Pemesan</th><th>Nomor WhatsApp</th><th>Detail Pesanan</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="data"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script>
+    const db = window.supabase.createClient(
+      "https://mugadwwfndlenmjyionb.supabase.co",
+      "sb_publishable_t1UYafh8qIzJ7MJI5hDoTQ_sNJduhTH"
+    );
+    // Username "admin" berarti akun admin@kotakmainan.com di Supabase
+    const DOMAIN_ADMIN = "@kotakmainan.com";
+    const STATUS = ["Menunggu", "Diproses", "Selesai"];
+    const $ = (s) => document.querySelector(s);
+    const info = (teks) => ($("#pesan").textContent = teks);
+    let semua = [];
+
+    const tanggal = (d) => new Date(d.created_at).toLocaleString("id-ID");
+    const detail = (d) => [
+      d.item.map((i) => `${i.nama} x${i.jumlah}`).join(", "),
+      `Total: Rp${d.total.toLocaleString("id-ID")}`,
+      d.alamat && `Alamat: ${d.alamat}`,
+      d.catatan && `Catatan: ${d.catatan}`
+    ].filter(Boolean).join("\n");
+    const banyak = (d) => d.item.reduce((t, i) => t + i.jumlah, 0);
+    const tersaring = () => {
+      const kata = $("#cariNama").value.trim().toLowerCase();
+      return semua.filter((d) => d.nama.toLowerCase().includes(kata));
+    };
+
+    function tampil() {
+      $("#data").replaceChildren(...tersaring().map((d) => {
+        const tr = document.createElement("tr");
+        // textContent mencegah kode berbahaya dari isian pembeli
+        [tanggal(d), d.nama, d.kontak, detail(d), banyak(d)]
+          .forEach((v) => (tr.insertCell().textContent = v));
+        tr.cells[3].style.whiteSpace = "pre-line";
+
+        const pilih = document.createElement("select");
+        STATUS.forEach((s) => pilih.add(new Option(s, s, false, s === d.status)));
+        pilih.onchange = () => ubahStatus(d, pilih.value);
+        tr.insertCell().append(pilih);
+
+        const hapus = document.createElement("button");
+        hapus.textContent = "Hapus";
+        hapus.onclick = () => hapusData(d);
+        tr.insertCell().append(hapus);
+        return tr;
+      }));
+      info(`${tersaring().length} pesanan ditampilkan`);
+    }
+
+    async function muat() {
+      info("Memuat data...");
+      const { data, error } = await db.from("pesanan").select("*")
+        .order("created_at", { ascending: false }).limit(1000);
+      if (error) return info("Gagal memuat: " + error.message);
+      semua = data;
+      tampil();
+    }
+
+    async function ubahStatus(d, status) {
+      const { data, error } = await db.from("pesanan").update({ status }).eq("id", d.id).select("id");
+      if (!error && data.length) d.status = status;
+      tampil();
+      if (error || !data.length) info("Status gagal diubah. " + (error?.message ?? ""));
+    }
+
+    async function hapusData(d) {
+      if (!confirm(`Hapus pesanan ${d.nama}?`)) return;
+      const { data, error } = await db.from("pesanan").delete().eq("id", d.id).select("id");
+      if (error || !data.length) return info("Data gagal dihapus. " + (error?.message ?? ""));
+      semua = semua.filter((x) => x.id !== d.id);
+      tampil();
+    }
+
+    // Tampilkan panel hanya bila akun tercatat di tabel admin
+    async function cekAkses() {
+      const { data: { session } } = await db.auth.getSession();
+      let admin = false;
+      if (session) {
+        const { data } = await db.from("admin").select("user_id").maybeSingle();
+        admin = Boolean(data);
+      }
+      $("#formLogin").hidden = admin;
+      $("#panel").hidden = !admin;
+      $("#keluar").hidden = !session;
+      if (admin) return muat();
+      info(session ? "Akun ini bukan admin. Klik Keluar lalu masuk dengan akun admin." : "");
+    }
+
+    $("#formLogin").onsubmit = async (e) => {
+      e.preventDefault();
+      const isi = new FormData(e.target);
+      const nama = isi.get("username").trim();
+      info("Memeriksa...");
+      const { error } = await db.auth.signInWithPassword({
+        email: nama.includes("@") ? nama : nama + DOMAIN_ADMIN,
+        password: isi.get("password")
+      });
+      if (error) return info("Username atau password salah, atau akun belum dibuat.");
+      e.target.reset();
+      cekAkses();
+    };
+
+    $("#keluar").onclick = async () => {
+      await db.auth.signOut();
+      location.reload();
+    };
+    $("#cariNama").oninput = tampil;
+    $("#muat").onclick = muat;
+    $("#unduh").onclick = () => {
+      // Tab di depan menjaga angka 0 dan mencegah teks dibaca sebagai rumus
+      const sel = (v) => `"${String(v).replace(/^(?=[0=+\-@])/, "\t").replace(/"/g, '""')}"`;
+      const baris = [
+        ["Tanggal", "Nama", "WhatsApp", "Detail", "Jumlah", "Status"],
+        ...tersaring().map((d) => [tanggal(d), d.nama, d.kontak, detail(d), banyak(d), d.status])
+      ].map((r) => r.map(sel).join(";"));
+      const url = URL.createObjectURL(new Blob(["\ufeff" + baris.join("\r\n")], { type: "text/csv" }));
+      Object.assign(document.createElement("a"), { href: url, download: "rekap-pesanan.csv" }).click();
+      URL.revokeObjectURL(url);
+    };
+
+    cekAkses();
+  </script>
+</body>
+</html>

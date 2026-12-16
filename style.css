@@ -60,3 +60,17 @@ dialog { margin: auto; width: min(360px, 92%); border: 0; border-radius: 16px; p
 dialog::backdrop { background: #17213d99; }
 #formAkun { display: flex; flex-direction: column; gap: 10px; }
 #batalAkun { background: #e3e9f7; }
+
+.pesan-langsung { max-width: 480px; margin-top: 40px; }
+#formPesan, #formPesan label { display: flex; flex-direction: column; gap: 6px; }
+#formPesan { gap: 14px; }
+select { font: inherit; padding: 10px; border-radius: 10px; border: 2px solid #c5d3f0; }
+#dialogAdmin { width: min(950px, 96%); }
+.gulir { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 8px; border-bottom: 1px solid #dde5f5; text-align: left; vertical-align: top; }
+
+#formLogin { display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: auto; }
+.alat { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.alat input { flex: 1; }
+footer a { margin-left: 8px; }
